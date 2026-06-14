@@ -8,13 +8,15 @@ datasource db {
 }
 
 model User {
-  id           String        @id @default(cuid())
-  email        String        @unique
-  name         String?
-  passwordHash String
-  createdAt    DateTime      @default(now())
-  feeds        Feed[]
-  userArticles UserArticle[]
+  id            String                   @id @default(cuid())
+  email         String                   @unique
+  name          String?
+  passwordHash  String
+  createdAt     DateTime                 @default(now())
+  feeds         Feed[]
+  userArticles  UserArticle[]
+  ownedLists    ReadingList[]
+  subscriptions ReadingListSubscription[]
 }
 
 model Feed {
@@ -51,14 +53,46 @@ model Article {
 }
 
 model UserArticle {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
   userId      String
-  user        User     @relation(fields: [userId], references: [id])
+  user        User      @relation(fields: [userId], references: [id])
   articleId   String
-  article     Article  @relation(fields: [articleId], references: [id])
-  isRead      Boolean  @default(false)
-  isFavorited Boolean  @default(false)
+  article     Article   @relation(fields: [articleId], references: [id])
+  isRead      Boolean   @default(false)
+  isFavorited Boolean   @default(false)
   readAt      DateTime?
 
   @@unique([userId, articleId])
+}
+
+model OgCache {
+  id        String   @id @default(cuid())
+  url       String   @unique
+  ogTitle   String?
+  ogImage   String?
+  ogDesc    String?
+  fetchedAt DateTime @default(now())
+}
+
+model ReadingList {
+  id            String                   @id @default(cuid())
+  name          String
+  description   String?
+  shareToken    String?                  @unique
+  isPublic      Boolean                  @default(false)
+  ownerId       String
+  owner         User                     @relation(fields: [ownerId], references: [id])
+  subscriptions ReadingListSubscription[]
+  createdAt     DateTime                 @default(now())
+}
+
+model ReadingListSubscription {
+  id        String      @id @default(cuid())
+  userId    String
+  listId    String
+  user      User        @relation(fields: [userId], references: [id])
+  list      ReadingList @relation(fields: [listId], references: [id])
+  createdAt DateTime    @default(now())
+
+  @@unique([userId, listId])
 }
