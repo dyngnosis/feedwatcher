@@ -62,3 +62,12 @@ model UserArticle {
 
   @@unique([userId, articleId])
 }
+
+model OgCache {
+  id          String   @id @default(cuid())
+  url         String   @unique
+  ogTitle     String?
+  ogImage     String?
+  ogDesc      String?
+  fetchedAt   DateTime @default(now())
+}
